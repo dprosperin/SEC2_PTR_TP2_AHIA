@@ -13,8 +13,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include <lttng/tracef.h>
-
 using namespace std;
 using namespace cv;
 using namespace cv::aruco;
