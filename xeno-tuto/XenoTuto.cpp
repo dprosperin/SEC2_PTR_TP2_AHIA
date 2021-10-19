@@ -19,7 +19,7 @@ RT_TASK task3;
 RT_MUTEX mutex_cmpt;
 RT_SEM barrier;
 
-void starting();
+void starting(string st_before, string st_after);
 void finishing();
 
 void loop_plusplus(void *arg);
@@ -73,7 +73,7 @@ int main(int argc, char **argv) {
       cerr << "Error task start: " << strerror(-err) << endl << flush;
       exit(EXIT_FAILURE);
   }
-
+  
   pause();
 
   return 0;
@@ -81,7 +81,11 @@ int main(int argc, char **argv) {
 
 void loop_plusplus(void *arg)
 {
-  starting();
+  string st_before = "\n      ____ \n     /___/\\_             ";
+  string st_after = "\n  \\   __    __ \\ \\       \n __\\  \\_\\   \\_\\ \\ \\   __ ";
+  
+  
+  starting(st_before, st_after);
 
   for(int i = 0; i < 10000000000; i++){
       cmpt ++;
@@ -92,7 +96,10 @@ void loop_plusplus(void *arg)
 }
 
 void loop_ctrl(void *arg){
-  starting();
+  string st_before = "\n    _\\   \\/_/\\__          \n  __\\       \\/_/\\        ";
+  string st_after = "\n/_/\\    __   __  \\ \\_/_/\\ \n\\_\\/_\\__\\/\\__\\/\\__\\/_\\_\\/ \n   \\_\\/_/\\       /_\\_\\/  \n      \\_\\/       \\_\\/    ";
+  
+  starting(st_before, st_after);
 
   rt_task_set_periodic(NULL, 0, 100000000); // rt_task_set_periodic : https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#gababee94264156693cd4f5b9b70d3c5a1
   while(1){
@@ -111,7 +118,7 @@ void loop_ctrl(void *arg){
 }
 
 void print_cmpt(void *arg){  
-  starting();
+  starting("", "");
 
   rt_task_set_periodic(NULL, 0, 1000000000);
   while(1){
@@ -121,13 +128,13 @@ void print_cmpt(void *arg){
   finishing();
 }
 
-void starting(){
+void starting(string st_before, string st_after){
   RT_TASK_INFO	info; // https://xenomai.org/documentation/xenomai-3/html/xeno3prm/structRT__TASK__INFO.html
   rt_task_inquire(NULL, &info); // https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga53bad6acf5496f8008e594954507dce8
-  cout << ">> start " <<  info.name << endl;
+  cout << st_before << ">> start " <<  info.name << flush;
 
   rt_sem_p(&barrier, TM_INFINITE); // rt_sem_p : https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__sem.html#gadd299dfe4a53194870bf4e158ca89d1f
-  cout << ">> go go go " << info.name << endl;
+  cout << st_after << ">> go go go " << info.name << flush;
 }
 
 void finishing(){
