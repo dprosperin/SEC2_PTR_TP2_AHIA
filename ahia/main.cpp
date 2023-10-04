@@ -9,6 +9,8 @@
 #include <alchemy/mutex.h>
 #include <alchemy/sem.h>
 
+#include "ahia.h"
+
 using namespace std;
 
 
