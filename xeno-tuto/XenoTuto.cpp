@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
   cout<<"#################################"<<endl;
 
   /* -------- Creation des taches --------
-    rt_task_create : https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga03387550693c21d0223f739570ccd992
+    rt_task_create : https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__task.html#ga03387550693c21d0223f739570ccd992
   */
   int err;
   if (err = rt_task_create(&task1, "th1", 0, 10, 0)) {
@@ -52,17 +52,17 @@ int main(int argc, char **argv) {
   }
 
   /** -------- Creation des mutex -------- 
-    rt_mutex_create :	https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__mutex.html#gac89c13a781e4636acf9e66f02d9feb83
+    rt_mutex_create :	https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__mutex.html#gac89c13a781e4636acf9e66f02d9feb83
   */
   rt_mutex_create(&mutex_cmpt, "m_cmpt");
 
   /** -------- creation semaphore -------- 
-    rt_sem_create	: https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__sem.html#gaba36e3ac8972ea74feb60640e58d1ceb
+    rt_sem_create	: https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__sem.html#gaba36e3ac8972ea74feb60640e58d1ceb
   */
    rt_sem_create(&barrier, "s_sync", 0, S_FIFO);
 
   /** -------- Demarrage des tâches -------- 
-    rt_task_start	: https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga3ee3863a29497e2181d49d5b3ecfd855
+    rt_task_start	: https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__task.html#ga3ee3863a29497e2181d49d5b3ecfd855
   */
   /* Demarrage des taches */
   if (err = rt_task_start(&task1, &loop_plusplus, 0)) {
@@ -129,16 +129,16 @@ void print_cmpt(void *arg){
 }
 
 void starting(string st_before, string st_after){
-  RT_TASK_INFO	info; // https://xenomai.org/documentation/xenomai-3/html/xeno3prm/structRT__TASK__INFO.html
-  rt_task_inquire(NULL, &info); // https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga53bad6acf5496f8008e594954507dce8
+  RT_TASK_INFO	info; // https://doc.xenomai.org/v3/html/xeno3prm/structRT__TASK__INFO.html
+  rt_task_inquire(NULL, &info); // https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__task.html#ga53bad6acf5496f8008e594954507dce8
   cout << st_before << ">> start " <<  info.name << flush;
 
-  rt_sem_p(&barrier, TM_INFINITE); // rt_sem_p : https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__sem.html#gadd299dfe4a53194870bf4e158ca89d1f
+  rt_sem_p(&barrier, TM_INFINITE); // rt_sem_p : https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__sem.html#gadd299dfe4a53194870bf4e158ca89d1f
   cout << st_after << ">> go go go " << info.name << flush;
 }
 
 void finishing(){
-  RT_TASK_INFO	info; // https://xenomai.org/documentation/xenomai-3/html/xeno3prm/structRT__TASK__INFO.html
-  rt_task_inquire(NULL, &info); // https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga53bad6acf5496f8008e594954507dce8
+  RT_TASK_INFO	info; // https://doc.xenomai.org/v3/html/xeno3prm/structRT__TASK__INFO.html
+  rt_task_inquire(NULL, &info); // https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__task.html#ga53bad6acf5496f8008e594954507dce8
   cout << "<< end " <<  info.name << endl;
 }

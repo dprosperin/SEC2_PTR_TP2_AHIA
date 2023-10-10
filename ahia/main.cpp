@@ -28,20 +28,20 @@ int main(int argc, char **argv) {
     cout<<"#             AHIA              #"<<endl;
     cout<<"#################################"<<endl;
 
-    /* -------- Creation des taches --------
-      rt_task_create : https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga03387550693c21d0223f739570ccd992
+   /* -------- Creation des taches --------
+      rt_task_create : https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__task.html#ga03387550693c21d0223f739570ccd992
     */
 
-  	/** -------- Creation des mutex -------- 
-    rt_mutex_create :	https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__mutex.html#gac89c13a781e4636acf9e66f02d9feb83
+	/** -------- Creation des mutex -------- 
+    rt_mutex_create :	https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__mutex.html#gac89c13a781e4636acf9e66f02d9feb83
   	*/
 
   	/** -------- creation semaphore -------- 
-    rt_sem_create	: https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__sem.html#gaba36e3ac8972ea74feb60640e58d1ceb
+    rt_sem_create	: https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__sem.html#gaba36e3ac8972ea74feb60640e58d1ceb
   	*/
 
 	/** -------- Demarrage des tâches -------- 
-  	rt_task_start	: https://xenomai.org/documentation/xenomai-3/html/xeno3prm/group__alchemy__task.html#ga3ee3863a29497e2181d49d5b3ecfd855
+  	rt_task_start	: https://doc.xenomai.org/v3/html/xeno3prm/group__alchemy__task.html#ga3ee3863a29497e2181d49d5b3ecfd855
 	*/
     pause();
 
