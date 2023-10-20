@@ -35,27 +35,48 @@ int main(int argc , char *argv[])
 	puts("Connected\n");
 	
 	//keep communicating with server
+	bool listen = false;
 	while(1)
 	{
-		printf("Enter message : ");
-		scanf("%s" , message);
-		
-		//Send some data
-		if( send(sock , message , strlen(message) , 0) < 0)
-		{
-			puts("Send failed");
-			return 1;
-		}
-		
-		//Receive a reply from the server
-		if( recv(sock , server_reply , 2000 , 0) < 0)
-		{
-			puts("recv failed");
-			break;
-		}
-		
-		puts("Server reply :");
-		puts(server_reply);
+		if(!listen) {
+                        printf("Enter message : ");
+                        scanf("%s" , message);
+
+                        //Send some data
+                        if( send(sock , message , strlen(message) , 0) < 0)
+                        {
+                                puts("Send failed");
+                                return 1;
+                        }
+
+                        //Receive a reply from the server
+                        if( recv(sock , server_reply , 2000 , 0) < 0)
+                        {
+                                puts("recv failed");
+                                break;
+                        }
+
+                        puts("Server reply :");
+                        puts(server_reply);
+
+                        if (strcmp(server_reply, "listen2me") == 0){
+                                listen = true;
+                                puts("Listening mode ..");
+                        }
+                }
+                else {
+                        //Receive a reply from the server
+                        if( recv(sock , server_reply , 2000 , 0) < 0)
+                        {
+                                puts("recv failed");
+                                break;
+                        }
+
+                        write(sock , "ack" , 3*sizeof(char));
+
+                        puts(server_reply);
+                }
+
 	}
 	
 	close(sock);
