@@ -1,0 +1,605 @@
+\documentclass[11pt]{paper}
+
+\usepackage[T1]{fontenc}
+
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{amstext}
+\usepackage{amsmath}
+\usepackage{a4wide,color}
+\usepackage[utf8]{inputenc}
+\usepackage[frenchb]{babel}
+\usepackage{xspace}
+\usepackage{anysize}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{fancybox}
+\usepackage{fancyhdr}
+\usepackage{bbding}
+
+\usepackage{color}
+\usepackage{float}
+
+\usepackage[toc,page]{appendix} 
+\usepackage{lscape}
+
+\usepackage{placeins}
+
+\usepackage{listings}
+\lstdefinestyle{customc}{
+  belowcaptionskip=1\baselineskip,
+  breaklines=true,
+  frame=L,
+  xleftmargin=\parindent,
+  language=C,
+  showstringspaces=false,
+  basicstyle=\tiny\ttfamily,
+  keywordstyle=\bfseries\color{green!40!black},
+  commentstyle=\itshape\color{purple!40!black},
+  identifierstyle=\color{blue},
+  stringstyle=\color{orange},
+  tabsize=2
+}
+
+\usepackage{todonotes}
+
+\usepackage[framemethod=TikZ]{mdframed}
+
+\lstset{% general command to set parameter(s)
+	basicstyle=\footnotesize, % print whole listing small
+	keywordstyle=\color{magenta}\bfseries, % underlined bold black keywords
+	identifierstyle=, % nothing happens
+	commentstyle=\color{black}, % white comments
+	stringstyle=\ttfamily, % typewriter type for strings
+	showstringspaces=false % no special string spaces
+} 
+
+\lstdefinelanguage{aald}
+	{morekeywords={system, implementation},
+	sensitive=false,
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+}
+
+\usepackage[colorlinks=true]{hyperref}
+
+\usepackage[normalem]{ulem}
+\usepackage{color}
+
+\definecolor{Fond}{gray}{0.7}
+
+\renewcommand{\floatpagefraction}{.99}
+\renewcommand{\textfraction}{.01}
+\newcommand{\modif}[1]{\textcolor{red}{\uline{#1}}}
+
+\newcommand{\version}{{1.0.0}{ }}
+
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RE,RO]{\thepage}
+\fancyhead[LE]{}
+\fancyhead[LO]{Temps réel }
+\fancyfoot[LO]{Centrale Nantes -- \today}
+\fancypagestyle{plain}{%
+  \fancyhf{} % get rid of headers
+  \renewcommand{\headrulewidth}{0pt} % and the line
+}
+
+\newenvironment{maliste}%
+{ \begin{list}%
+	{\ArrowBoldRightStrobe}%
+	{\setlength{\labelwidth}{30pt}%
+	 \setlength{\leftmargin}{35pt}%
+	 \setlength{\itemsep}{\parsep}}}%
+{ \end{list} }
+
+ \setlength{\parskip}{1.2ex plus .9ex minus .4ex}
+
+\newcommand{\ocv}{{\tt OpenCV}\xspace} 
+\newcommand{\alsa}{{\tt ALSA}\xspace} 
+\newcommand{\aadl}{{\tt AADL}\xspace} 
+\newcommand{\xeno}{{\tt Xenomai}\xspace} 
+
+
+\title{{\Large Temps réel }\\
+\vspace{-0.4em}
+{\large Sujet de TP Temps réel}\\
+{\small Centrale Nantes}\\
+\small P.-E. Hladik, \small{\texttt{pehladik@ec-nantes.fr}}\\
+---\\
+{\scriptsize  Version \version (\today)}\\
+}
+
+
+\begin{document}
+
+\maketitle
+
+%\begin{table}[htdp]
+%\caption{Suivi des modifications}
+%\begin{center}
+%\begin{tabular}{|c|c|c|p{8cm}|}
+%\hline
+%Date & Version & Auteur & Modifications\\
+%\hline
+%JJ/MM/12 & 0.3.X & P.-E. Hladik&  \\
+%\hline
+%\end{tabular}
+%\end{center}
+%\label{default}
+%\end{table}%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Objectifs pédagogiques}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{itemize}
+	\item utiliser des services d'un OS temps réel
+	\item caractériser le temps d'exécution d'une application
+	\item concevoir l'architecture logicielle d'une application concurrente
+	\item parallélliser l'exécution d'une application
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Organisation \& Rendu}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Vous avez deux créneaux réservés pour réaliser ce TP. Le premier devrait être consacré à traiter les parties~\ref{sec:os} et~\ref{sec:perf}. La section~\ref{sec:spec} a été traitée en cours et vous ne devriez pas y consacrer de temps. La seconde session de TP devrait être dédiée à coder et tester votre application (section~\ref{sec:code}). La partie~\ref{sec:opt} est optionnelle et proposée pour ceux qui en voudrait plus...
+
+Un rapport est attendu à la deuxième séance de TP sous la forme d'un document pdf contenant les réponses aux différentes questions ainsi que le code source pour la dernière partie. Le rapport sera à déposer sur hippocampus.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Description de l'application}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+Nous allons créer le logiciel de contrôle d'un jeu de Air Hockey [\href{https://fr.wikipedia.org/wiki/Air_Hockey}{wikipedia}] baptisé Ahia\texttrademark (pour Air Hockey IA, c'est dans l'air du temps).
+Une table de Air Hockey (voir figure~\ref{fig:table}) est constituée d'un plateau avec des bords et deux buts à chaque extrémité. Les joueurs disposent d'un maillet pour pousser un disque vers le but adversaire.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.3\textwidth]{./figures-pdf/table}
+\caption{Exemple de table [image tirée de \href{https://www.lamaisondubillard.com/jeux-anciens-et-traditionnels/1292-jeu-en-bois-table-a-glisser.html}{www.lamaisondubillard.com}]}
+\label{fig:table}
+\end{figure}
+
+Afin de localiser la table, des marqueurs (sous forme de code QR) sont ajoutés à chaque coin. Le disque est bleu pour faciliter sa localisation et une caméra équipe le dispositif pour retrouver la position des différents éléments du dispositif. A terme un des maillets sera contrôlé de manière automatique.
+
+Dans ce TP, nous nous focaliserons uniquement sur la partie traitement vidéo. Pour réaliser les tests et la mise au point, des vidéos ont été faites sur une table représentant le futur dispositif (voir figure~\ref{fig:video}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\textwidth]{./figures-pdf/video}
+\caption{Exemple d'une capture vidéo de test}
+\label{fig:video}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Principe de la chaîne de traitement}
+  \label{sec:principe}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+Pour contrôler le maillet, il faut localiser le disque. Le traitement est réalisé uniquement à l'aide de la vidéo et un traitement ad-hoc. Nous utilisons des librairies en C++ de traitement d'image fournies par OpenCV (\href{https://opencv.org}{opencv.org}). La suite d'opérations à réaliser est décrite sur la figure~\ref{fig:opencv}. Le traitement est décomposé suivant les étapes suivantes :
+\begin{enumerate}
+	\item Capture de l'image : ici nous utilisons des vidéos pré-enregistrée, mais l'utilisation d'une caméra serait gérée exactement de la même manière.
+	\item Localisation des marqueurs : afin de positionner le disque sur la table il faut connaitre la position des coins de la table dans l'image. Nous utiliserons la bibliothèque ArUco développée par l'Université de Cordoba (\href{https://www.uco.es/investiga/grupos/ava/node/26}{www.uco.es}) qui permet de localiser efficacement des marqueurs de type QRCode.
+	\item Calcul de la matrice de transformation : l'utilisation d'une caméra (avec un point de vue ponctuel) implique une déformation de l'image de type d'une projection centrale (\href{https://fr.wikipedia.org/wiki/Perspective_linéaire}{wikipedia}). En utilisant  la fonction {\tt cv2.getPerspectiveTransform()}, les paramètres de cette transformation peuvent être calculés à partir de la position des quatre marqueurs délimitant le terrain. La matrice résultante est ensuite utilisée pour calculer la position du disque par rapport au plateau.
+	\item Transformation de l'image : Afin d'avoir une représentation de la scène équivalente à un plan, on applique la transformation inverse sur la portion de l'image comprise entre les marqueurs.
+	\item Localisation du disque : cette opération permet de localiser le disque dans les coordonnées de la table. Plusieurs opérations sont réalisées sur l'image (niveau de gris, seuil, rognage, contours et barycentre) pour identifier le centre du disque.
+\end{enumerate}
+
+\begin{figure}[h]
+
+\centering
+\includegraphics[width=\textwidth]{./figures-pdf/opencv}
+\caption{Traitement d'image pour localiser le disque}
+\label{fig:opencv}
+\end{figure}
+
+L'ensemble de l'application est basée sur cette chaîne de traitement et le but du TP est de la mettre en œuvre et d'en étudier les performances.
+
+%Le système identifie deux objets et leur position grace à la vidéo (utilisation de la librairie \ocv et des Aruco). Il est nécessaire que la position soit connue avec une certaine fraicheur.
+%
+%Production d'un bip (clignotement) dont la fréquence dépend de la proximité des objets.
+%
+%Activation/déactivation de système => différents modes (UI ?)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Système d'exploitation}
+  \label{sec:os}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Pour réaliser l'application nous allons utiliser le système d'exploitation \href{http://xenomai.org/}{Xenomai} dans sa version 3.
+\xeno une extension libre du noyau Linux qui lui apporte des fonctionnalités temps réel dur (ou presque).
+
+\xeno 3 peut fonctionner de manière transparente à côté de Linux en tant que co-noyau (version Cobalt), ou
+nativement sur les noyaux Linux (version Alchemy).  Dans ce dernier cas, le noyau Linux peut être patché
+avec PREEMPT-RT afin de répondre à des exigences plus strictes en matière de temps de réponse que le noyau standard.
+
+Ici nous allons utiliser la version Alchemy, c'est-à-dire sa version qui consiste en une simple sur-couche logicielle sur un noyau Linux. Nous allons donc utiliser des services définis par \xeno mais exécutant {\it in fine} des services Posix.
+
+\xeno bénéficie d'une interface de service claire et explicite qui facilite sa prise en main (ce qui n'est pas toujours le cas de Posix). Tous les services sont décrits dans la \href{https://doc.xenomai.org/v3/html/xeno3prm/index.html}{documentation en ligne}. On y trouve des services classiques pour gérer :
+\begin{itemize}
+	\item les tâches : \texttt{rt\_task\_create}, \texttt{rt\_task\_start}, \texttt{rt\_task\_set\_periodic}, \texttt{rt\_task\_wait\_period}...
+	\item les sémaphores : \texttt{rt\_sem\_create}, \texttt{rt\_sem\_v}, \texttt{rt\_sem\_p}, \texttt{rt\_sem\_broadcast}...
+	\item les mutex : \texttt{rt\_mutex\_create}, \texttt{rt\_mutex\_acquire}, \texttt{rt\_mutex\_release}...
+	\item les files de messages : \texttt{rt\_queue\_create}, \texttt{rt\_queue\_send}, \texttt{rt\_queue\_read}...
+\end{itemize}
+et aussi des services pour gérer des timers logiciels, des synchronisation multiples, des buffers, etc.
+
+L'ordonnanceur utilisé est un ordonnanceur à priorité fixe (plus la valeur de la priorité est élevée 0...99, plus la tâche est prioritaire). Si les priorités sont identiques un ordonnancement à tourniquet (round robin) est utilisé.
+
+Le début du TP va consister à prendre en main les principaux services de \xeno. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \subsection{Installation d'une machine virtuelle}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Afin de faciliter le déploiement du TP nous allons travailler sur une machine virtuelle contenant un Ubuntu avec l'ensemble des librairies à utiliser dont OpenCV et Xenomai. Cette VM est disponible sur :\\ \href{www.grosfichiers.com/7iH3YvLDjLw}{www.grosfichiers.com/7iH3YvLDjLw}
+
+Commencer par charger la VM (sur une machine de TP ou sur votre machine) et utiliser ensuite un hyperviseur (par exemple Virtualbox) pour l'importer (une fois VirtualBox lancée aller dans Fichier->importer un appareil virtuel... puis choisir comme fichier le fichier {\tt Xenomai (Ubuntu 18.04).ova}).
+
+\noindent
+\fbox{%
+	\begin{minipage}{\textwidth}
+		{\bf ATTENTION :} si vous installez la VM sur une machine de TP il faut désactiver la carte son (après l'import) dans la configuration de la VM sous VirtualBox.
+	\end{minipage}
+}
+
+\noindent
+\fbox{%
+	\begin{minipage}{\textwidth}
+		{\bf CLAVIER :} La VM a été configurée pour un clavier Mac, si vous voulez changer le clavier regardez comment faire sur \href{https://doc.ubuntu-fr.org/tutoriel/configurer_le_clavier}{https://doc.ubuntu-fr.org/tutoriel/configurer\_le\_clavier}
+	\end{minipage}
+}
+
+\noindent
+\fbox{%
+	\begin{minipage}{\textwidth}
+		{\bf NOMBRE DE CŒURS :} par défaut la VM est configurée pour fonctionner avec un seul cœur, conservez ce réglage (si vraiment cela rend impossible le travail sur votre VM, vous pouvez attribuer plus de cœur mais ça faussera les premières questions).
+	\end{minipage}
+}
+
+
+L'identifiant de l'utilisateur est \texttt{etud} et le mot de passe est un oiseau avec un nid grecque.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \subsection{Tâches et ressources avec \xeno}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%@startuml
+%
+%start
+%
+%:starting();
+%
+%while ()
+%  :cmpt++
+%  cmpt--
+%  i++;
+%endwhile (i > 10000000000)
+%
+%:finishing()
+%exit();
+%
+%stop
+%
+%@enduml
+
+%@startuml
+%
+%start
+%
+%:starting()
+%rt_task_set_periodic(NULL, 0, 1000000000);
+%
+%while (1)
+%  :rt_task_wait_period(NULL);
+%  if (test) then (true)
+%    :test = false
+%    cmpt++;
+%  else (false)
+%    :test= true
+%    cmpt--;
+%  endif
+%endwhile
+%
+%:finishing();
+%
+%stop
+%
+%@enduml
+
+%@startuml
+%
+%start
+%
+%:starting()
+%rt_task_set_periodic(NULL, 0, 1000000000);
+%
+%while (1)
+%  :rt_task_wait_period(NULL)
+%  print_cmpt();
+%endwhile
+%
+%:finishing();
+%
+%stop
+%
+%@enduml
+
+Afin de vous familiariser avec \xeno vous avez à votre disposition plusieurs codes d'exemple. Ces codes sont disponibles sur \href{https://gitlab.univ-nantes.fr/hladik-pe-1/sec2-ptr-tp}{https://gitlab.univ-nantes.fr/hladik-pe-1/sec2-ptr-tp}. Commencez par cloner le répertoire dans la VM :
+\begin{itemize}
+	\item[\$] {\tt git clone https://gitlab.univ-nantes.fr/hladik-pe-1/sec2-ptr-tp}\\
+\end{itemize}
+
+Dans le répertoire {\tt xeno-tuto} vous trouverez deux fichiers cpp et un makefile. Nous allons commencer avec le fichier {\tt XenoTuto.cpp}.
+Le makefile compile l'ensemble des fichiers et crée trois exécutables (XenoTuto, XenoTuto2 et client), pour l'instant nous ne nous occupons que de XenoTuto. Pour utiliser le makefile il suffit depuis un terminal de se positionner dans le répertoire et de lancer la commande {\tt make}.
+
+{\bf Pour exécuter XenoTuto}, taper la commande {\tt sudo ./XenoTuto} (l'exécution avec \xeno doit se faire en mode super utilisateur afin d'obtenir des droits sur la mémoire).
+
+Pour stopper l'exécution faites \og ctrl+C\fg. Remarque : quand l'application commencera à vraiment fonctionner elle s'arrêtera toute seule (suite à l'appel à exit dans la tâche task1).
+
+L'application est composée de trois tâches qui partagent une variable partagée. Le schéma~\ref{fig:aadl1} décrit l'application. La tâche task1 incrémente, puis décrémente la variable partagée {\tt cmpt} de manière continue. La tâche task2 est périodique et incrémente la variable pour chaque exécution paire et la décrémente pour chaque exécution impaire. La tâche task3 affiche la valeur de la variable de manière périodique.
+
+\begin{figure}[h]
+
+\centering
+\includegraphics[width=\textwidth]{./figures-pdf/aadl1}
+\caption{Schéma modélisant l'application}
+\label{fig:aadl1}
+\end{figure}
+
+\newpage
+\paragraph{Travail à réaliser} \
+
+Tous les services de \xeno sont décrits dans la \href{https://doc.xenomai.org/v3/html/xeno3prm/index.html}{documentation alchemy}.
+
+\begin{enumerate}
+	\item Observer le code écrit dans {\tt XenoTuto.cpp} et trouver où sont déclarées les structures qui représentent les tâches. Y-a-t-il d'autre structures que vous connaissez qui sont aussi déclarées dans ce code ? %Réponse : la structure est une RT\_TASK. Il y a aussi deux autres structures déjà déclarées un mutex et un sémaphore.
+
+	\item Dans le {\tt main} observer comment une tâche est créée puis lancée. Vous remarquerez qu'au début de leur exécution les tâches affichent leur nom. Pourquoi la tâche task3 ne le fait pas ? Modifiez le code pour changer cela (vous ne devez modifier que le code dans le {\tt main}). %Réponse : la tâche task3 est crée mais n'est pas démarré, il faut donc ajouter un appel à rt\_task\_start pour la tâche 3
+
+	\item L'application s'arrête après avoir affichée que les tâches ont démarrée, pourquoi ? Quel est le rôle de {\tt barrier} (souvenez-vous que le {\tt main} est moins prioritaire) ? Que faut-il faire pour que l'application se poursuive (vous ne devez modifier que le code dans le {\tt main}) ? %Réponse : les tâches sont mise en attente d'un sémaphore. Ce sémaphore est utilisé comme une barrière de synchronisation afin de s'assurer que toutes les tâches sont bien démarrées avant de réaliser les traitements. Pour libérer toutes les tâches il faut utiliser rt\_task\_broadcast.
+
+	\item Normalement, il ne se passe toujours rien... la valeur du compteur n'est pas affichée [si ça marche c'est que vous avez plus d'un cœur alloué à votre VM). Pourquoi ? Modifiez le code pour corriger cela (vous ne devez modifier que le code dans le {\tt main}). %Réponse : la tâche task3 a une priorité plus basse que task1, elle ne s'exécute donc jamais.
+
+	\item Quel est le mécanisme pour avoir une tâche périodique ? Quelles sont les périodes des tâches task2 et task3 ? Modifiez la tâche task3 pour que l'affichage se fasse tous les 250ms. % Réponse : La périodicité des tâches est gérée au niveau du traitement. Le pattern est rt_task_set_periodic(...); while(1){ rt_task_wait_period(...); ...} avec rt_task_set_periodic qui démarre un timer logiciel périodique et rt_task_wait_period qui attend l'expiration du timer. Le troisième paramètre de rt_task_set_periodic indique la période du timer en tick système (nanoseconde). Les périodes de task2 et task3 sont de 1s. Pour passer task3 à 250ms il suffit de passer 250000000 comme paramètre de rt_task_set_periodic dans le code de la tâche task3.
+
+	\item Dans quelle plage de valeur devrait se trouver la variable partagée {\tt cmpt} ? Que constatez-vous à l'exécution ? Pourquoi ? Comment résoudre ce problème classique. % Réponse : la valeur devrait être entre -1 et 2 si les opérateurs d'addition et de multiplication étaient atomiques. Les opérations n'étant pas atomique et ayant un accès concurrent à la variable, il est donc possible que la valeur ne soit plus cohérente. Pour résoudre ce problème il faut une exclusion mutuelle. On peut utiliser des sémaphores mais Xenomai met aussi à disposition des mutex (qui sont fait pour ça). Il suffit donc d'utiliser le mutex avec les services rt\_mutex\_acquire et rt\_mutex\_release
+\end{enumerate}
+
+\paragraph{\`A retenir de cette partie}
+
+\begin{itemize}
+	\item Comment créer et démarrer une tâche
+	\item Identifier les paramètres pour fixer la  priorité d'une tâche
+	\item Connaître le {\it pattern} pour une tâche périodique
+	\item Utiliser un mutex (chercher dans la documentation le protocole utilisé pour les mutex)
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \subsection{Mécanisme de synchronisation avec \xeno}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%@startuml
+%%
+%start
+%
+%:socket = create_socket()
+%bind(socket)
+%listen(socket)
+%client = accept(socket);
+%
+%while (recv(client, msg) > 0)  is (true)
+%  if(msg[0]== '1') then (true)
+%    :evt!;
+%  endif
+%  :write(client, "ack");
+%endwhile (No)
+%
+%stop
+%
+%@enduml
+
+%@startuml
+%
+%start
+%
+%while ()  is (true)
+%  :evt?
+%  print_cat();
+%endwhile (No)
+%
+%stop
+%
+%@enduml
+
+Pour cette seconde activité vous allez mettre en oeuvre un mécanisme de synchronisation. Pour cela, nous allons utiliser les exécutables {\tt XenoTuto2} et {\tt client}. Le code source de {\tt tuto2} est fourni dans {\tt XenoTuto2.cpp }. L'application est composée de 2 tâches décrites par la figure~\ref{fig:aadl2}. La tâche task21 crée un serveur de socket et se met en attente d'un client. Quand le client est connecté, task21 attend un message. Si le message commence par le caractère '1' un évènement est signalé à la tâche task22 qui débloque son exécution.
+
+\begin{figure}[h]
+
+\centering
+\includegraphics[width=\textwidth]{./figures-pdf/aadl2}
+\caption{Schéma modélisant l'application avec attente d'un événement}
+\label{fig:aadl2}
+\end{figure}
+
+\paragraph{Travail à réaliser}
+
+\begin{enumerate}
+	\item Quel mécanique classique permet de synchroniser des tâches ? Regarder la documentation \xeno pour identifier les services à utiliser. %Réponse : les sémaphores (mais aussi les événements). Pour utiliser un sémaphore il faut : le déclarer, le créer en initialisant son état avec rt_sem_create, puis utiliser rt_sem_v et rt_sem_p
+
+	\item Il existe un second mécanisme en \xeno pour gérer la synchronisation entre deux tâches, les {\tt Event flag group}. Prenez connaissance de la documentation et décrivez comment nous pourrions aussi faire la synchronisation entre les tâches task21 et task 22 ? % Réponse : les events sont fait pour avoir des synchro plus évoluées (combinaison logique d'évenements).
+
+	\item Le fichier {\tt XenoTuto2.cpp} contient l'ensemble des traitements à réaliser par les tâches task21 et task22. A vous d'écrire le reste du programme pour créer et lancer les tâches (inspirez vous de ce que vous avez fait avant), puis pour les synchroniser . Pour tester l'application, compiler avec le makefile (commande {\tt make}) puis exécuter {\tt XenoTuto2} puis {\tt client} dans un second terminal.
+\end{enumerate}
+
+
+\paragraph{\`A retenir de cette partie}
+
+\begin{itemize}
+	\item Identifier et connaitre les services de gestion de la synchronisation
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Caractérisation de l'application}
+  \label{sec:perf}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+C'est bien beau de vouloir faire une application temps réel, mais comment connait-on le temps d'exécution d'un traitement ? Nous allons répondre ici en procédant à des mesures directement sur des exécutions de l'application\footnote{Il existe plusieurs techniques pour estimer le temps d'exécution des traitements dans un système temps réel. La technique la plus usuelle consiste à faire des mesures directement sur l'application. Le principal inconvénient de cette méthode (en dehors des problèmes éventuels de mesure) est que nous obtenons une valeur moyenne de l'exécution et non la pire durée d'exécution. De plus cette méthode rend difficile d'estimer les interférences dues aux autres applications (accès mémoire, préemption, cache, etc.). Il existe d'autres méthodes qui permettent par exemple de trouver le chemin le plus long d'exécution d'un programme en prenant en compte les détails de l'architecture matérielle. Une autre manière de faire est de réduire au maximum les éléments matériels qui introduisent des incertitudes et de rendre ainsi les exécutions plus déterministes, ce qui donne une plus grande confiance dans des mesures directes.}.
+
+Pour cela vous disposez dans le répertoire {\tt evalPerf} du code {\tt testCam.cpp} qui enchaîne l'ensemble des opérations à réaliser par la chaîne de traitement ainsi que plusieurs vidéos qui serviront à tester l'application.
+
+La compilation de {\tt testCam.cpp} avec le makefile produit un exécutable {\tt perf}. Vous disposez de plusieurs vidéos dans le répertoire {\tt evalPerf} qui représentent différentes situations. Pour exécuter {\tt perf} il faut passer comme premier argument le nom du fichier de la vidéo, par exemple {\tt \$ ./perf 60fps3.mp4}. Une fois lancer, si vous souhaitez interrompre l'exécution presser esc ou tuer le programme depuis le terminal. 
+
+
+Il est aussi possible de provoquer une pause dans l'exécution de la vidéo en ajoutant comme argument le numéro de l'image, par exemple {\tt \$ ./perf 60fps5.mp4 273 645} indique qu'il y aura une pause à l'image 273 puis à l'image 645. Une fois en pause il est possible de faire avancer la vidéo pas à pas (touche enter) ou de repasser en lecture normale (touche p). Vous trouverez en commentaire au début du fichier {\tt testCam.cpp} les images pour chaque vidéo où faire une pause avant qu'un disque ne passe.
+
+\paragraph{Travail à réaliser} \
+
+
+Remarque : en fonction du PC sur lequel vous allez exécuter l'application les temps d'exécution peuvent fortement variés. Les performances globales de l'application seront donc différentes.
+
+\begin{enumerate}
+	\item Le code est instrumenté pour réaliser des mesures. Faites tourner l'application plusieurs fois sur les différentes vidéos fournies et relever les durées d'exécution. A quel bloc de traitements correspond chaque ligne affichées ?
+%	\item Il serait intéressant de distinguer les durées d'exécution pour le calcul de la position du disque en fonction de la présence ou non du disque (i.e. on veut savoir s'il la durée du traitement est influencée par la présence du disque dans l'image ou non). Ajouter dans le code ce qu'il faut pour évaluer ces durées en fonction de la présence ou non du disque. Pour vous aider, regardez ce que retourne la fonction {\tt findDiskCenter}.
+	\item A partir des mesures réalisées, estimer la fréquence à laquelle on peut réaliser le traitement complet d'une image. Normalement l'application est dimensionnée pour fonctionner à 60 images par secondes. Est-ce que votre PC sera assez puissant ? Si ce n'est pas le cas, ce n'est pas grave pour la suite.
+\end{enumerate}
+
+\paragraph{\`A retenir de cette partie}
+
+\begin{itemize}
+	\item Mesurer un wcet est toute une affaire...
+	\item l'architecture matérielle a un impact important sur les performances d'une application temps réel
+\end{itemize}
+%Mesure des wcet
+%Réflexion sur les wcet ?
+%Outillage de caractérisation ?
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Spécifications et modélisation}
+  \label{sec:spec}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\noindent\fbox{
+\parbox{\linewidth}{
+Cette partie est traitée en TD et ne devrait pas vous prendre de temps sur votre travail de TP.
+}
+}
+\smallskip
+
+La description de l'application faite dans la partie~\ref{sec:principe} n'est pas complète, il faut en particulier intégrer le fait que les marqueurs ne sont pas toujours identifiés, que la caméra peut-être considérée comme fixe sur un intervalle de temps court, qu'une connexion par socket doit être établie avec l'utilisateur et que nous souhaitons afficher un visuel.
+
+Nous ajoutons donc au cahier des charges de l'application plusieurs nouvelles contraintes :
+\begin{itemize}
+	\item l'application doit mettre en place un serveur et attendre la connexion d'un client avant de commencer les calculs,
+	\item il faut attendre la chaine de caractères {\tt start} en provenance de l'utilisateur pour commencer les calculs,
+	\item la matrice de transformation n'est calculable que si les quatre marqueurs sont détectés,
+	\item on ne peut procéder à la détection du disque que si la matrice de transformation est calculée,
+	\item la matrice de transformation est calculée une première fois dès que les quatre marqueurs sont localisés,
+	\item quand une matrice est calculée, envoyer à l'utilisateur (i.e. client) la chaîne de caractères {\tt mat:updated},
+	\item quand une position du disque est trouvée, envoyée sa position à l'utilisateur (i.e. client) sous la forme d'une chaine de caractère {\tt pos:$x$,$y$} avec $x$ et $y$ les valeurs des positions en x et y du disque,
+	\item afficher à une fréquence de 25 fps l'image capturée par la caméra tant que la matrice n'est pas calculée, puis afficher l'image transformée avec éventuellement la position du disque dessinée dessus (s'il est présent).\\
+\end{itemize}
+
+Si vous vous sentez à l'aise vous pouvez ajouter les contraintes suivantes :
+\begin{itemize}
+	\item la matrice de transformation est remise à jour après un délai de 500 ms,
+	\item si la matrice n'est pas remise à jour au bout de 1s, envoyer à l'utilisateur (i.e. client) la chaîne de caractères {\tt mat:old},
+	\item si la matrice n'est pas remise à jour au bout de 3s, envoyer à l'utilisateur (i.e. client) la chaîne de caractères {\tt mat:lost}.
+\end{itemize}
+
+
+\paragraph{Travail à réaliser} \
+
+\begin{enumerate}
+	\item Utiliser le \og formalisme \fg introduit dans la partie~\ref{sec:os} pour modéliser l'architecture de votre application (tâches, données partagées,  synchronisation, etc.) ainsi que le comportement de chacune des tâches en UML (vous pouvez utiliser \href{https://www.planttext.com}{https://www.planttext.com} pour écrire votre modèle un exemple d'écriture du modèle est fourni dans le fichier {\tt plantuml\_export.txt}).
+	\item Vérifier que chaque contraintes est bien prises en considération par votre conception. Quelle sera la fréquence de votre traitement d'image ?
+\end{enumerate}
+
+%@startuml
+%
+%start
+%
+%:socket = create_socket()
+%bind(socket)
+%listen(socket)
+%client = accept(socket);
+%
+%while (recv(client, msg) > 0)  is (true)
+%  if(msg == "start") then (true)
+%    :rt_task_start(&computation)
+%    rt_task_start(&display);
+%  endif
+%  :write(client, "ack");
+%endwhile (No)
+%
+%stop
+%
+%@enduml
+
+
+\paragraph{\`A retenir}
+
+\begin{itemize}
+	\item L'étape de conception à l'aide d'un modèle est une bonne pratique
+	\item Il est possible de procéder à une première analyse et vérification au niveau du modèle
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Codage}
+\label{sec:code}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\paragraph{Travail à réaliser} \
+
+\begin{itemize}
+	\item Coder votre application. Pour cela réutiliser au maximum les codes de la partie précédente. Vous trouverez un répertoire {\tt ahia} dans lequel il y a un Makefile minimal ainsi que le squelette du code initial de la partie 2 du Tuto et les fonctions de traitement sous forme de bibliothèque.
+	\item Tester votre application (utiliser les différentes vidéos pour faire les tests). Quelles sont les performances (combien d'images seconde) que vous atteignez ?
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+  \section{Optimisation}
+  \label{sec:opt}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Cette partie est optionnelle et va dépendre du temps pour réaliser les parties précédentes.
+
+Vous allez commencer par observer l'exécution de votre application du point de vue de l'ordonnancement. Pour cela vous allez utiliser la commande {\tt tracecmd} qui permet d'obtenir une trace des appels systèmes d'un noyau Linux. Pour enregistrer une trace qui ne contient que les évènements d'ordonnancement lancer :
+\begin{itemize}
+	\item[\$] {\tt sudo trace-cmd record -p function\_graph -l 'sched*' ./perf 60fps7.mp4}
+\end{itemize}
+Ici l'option {\tt record} indique que l'on souhaite enregistrer une trace en directe et l'écrire dans un fichier {\tt trace.dat} dans le répertoire local, {\tt -p} indique le traceur utilisé (ici {\tt function\_graph}\footnote{\href{https://www.kernel.org/doc/html/v4.18/trace/ftrace.html}{https://www.kernel.org/doc/html/v4.18/trace/ftrace.html}}), {\tt -l} limite les traces aux fonctions passée en argument (ici avec {\tt 'sched*'} on n'enregistre que les événements liés aux fonctions d'ordonnancement).
+
+
+\noindent
+\fbox{%
+	\begin{minipage}{\textwidth}
+		{\bf ATTENTION :} pour éviter de produire un fichier de trace énorme, quand vous procédez à l'enregistrement d'une trace ne le faite pas trop longtemps (quelques secondes).
+	\end{minipage}
+}
+
+\vspace{1em}
+Pour visualiser la trace, vous pouvez utiliser {\tt kernelskark} en lançant la commande depuis le répertoire où est le fichier {\tt trace.dat} :
+\begin{itemize}
+	\item[\$] {\tt kernelshark}
+\end{itemize}
+Une fenêtre s'ouvre avec l'activité sur les processeurs. Pour visualiser la trace d'un thread en particulier vous pouvez les sélectionner dans la liste du menu Plots->Tasks (il y a de forte chance que les threads qui vous intéressent soient à la fin de la liste)
+
+\paragraph{Travail à réaliser} \
+
+
+\begin{itemize}
+	\item Générer une trace de votre application et observer son comportement avec kernelshark. De combien de coeurs disposez-vous pour exécuter l'application ? Que se passerait-il si nous disposions de plusieurs processeurs pour exécuter l'application ?
+	\item Comment est-il possible d'améliorer les performances avec une architecture multiprocesseurs ? Revoyez votre code en conséquence.
+	\item Avec VirtualBox il est possible de choisir le nombre de coeurs alloués à la VM (éteindre la VM puis aller dans Configuration -> système -> processeur). Modifier le nombre de coeurs et estimer les performances obtenues.
+\end{itemize}
+
+
+\end{document}
