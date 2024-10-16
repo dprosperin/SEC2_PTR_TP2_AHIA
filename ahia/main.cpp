@@ -60,6 +60,8 @@ void server(void *arg){
 		printf("Could not create socket");
 	}
 	cout <<"Socket created" << endl;
+	int option = 1;
+	setsockopt(socket_desc, SOL_SOCKET, SO_REUSEADDR, &option, sizeof(option));
 	
 	//Prepare the sockaddr_in structure
 	server.sin_family = AF_INET;
