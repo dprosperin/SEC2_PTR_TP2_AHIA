@@ -356,7 +356,8 @@ L'application est composée de trois tâches qui partagent une variable partagé
 \newpage
 \paragraph{Travail à réaliser} \
 
-Tous les services de \xeno sont décrits dans la \href{https://doc.xenomai.org/v3/html/xeno3prm/index.html}{documentation alchemy}.
+Tous les services de \xeno sont décrits dans la \href{https://doc.xenomai.org/v3/html/xeno3prm/index.html}{documentation alchemy} (si le site est hors service
+\href{http://www.cs.ru.nl/lab/xenomai/api3/group__alchemy__mutex.html#ga8a087d5bfeaaf10b6f0a924b272d72c9}{miroir}).
 
 \begin{enumerate}
 	\item Observer le code écrit dans {\tt XenoTuto.cpp} et trouver où sont déclarées les structures qui représentent les tâches. Y-a-t-il d'autre structures que vous connaissez qui sont aussi déclarées dans ce code ? %Réponse : la structure est une RT\_TASK. Il y a aussi deux autres structures déjà déclarées un mutex et un sémaphore.
@@ -518,7 +519,7 @@ Si vous vous sentez à l'aise vous pouvez ajouter les contraintes suivantes :
 \paragraph{Travail à réaliser} \
 
 \begin{enumerate}
-	\item Utiliser le \og formalisme \fg introduit dans la partie~\ref{sec:os} pour modéliser l'architecture de votre application (tâches, données partagées,  synchronisation, etc.) ainsi que le comportement de chacune des tâches en UML (vous pouvez utiliser \href{https://www.planttext.com}{https://www.planttext.com} pour écrire votre modèle un exemple d'écriture du modèle est fourni dans le fichier {\tt plantuml\_export.txt}).
+	\item Utiliser le \og formalisme \fg introduit dans la partie~\ref{sec:os} pour modéliser l'architecture de votre application (tâches, données partagées,  synchronisation, etc.) ainsi que le comportement de chacune des tâches en UML (vous pouvez utiliser \href{https://www.planttext.com}{https://www.planttext.com} pour écrire votre modèle un exemple d'écriture du modèle est fourni dans le fichier \href{https://hippocampus.ec-nantes.fr/pluginfile.php/89746/mod_resource/content/1/plantuml_export.txt}{plantuml\_export.txt}).
 	\item Vérifier que chaque contraintes est bien prises en considération par votre conception. Quelle sera la fréquence de votre traitement d'image ?
 \end{enumerate}
 
