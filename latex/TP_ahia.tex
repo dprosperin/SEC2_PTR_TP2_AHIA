@@ -221,7 +221,8 @@ avec PREEMPT-RT afin de répondre à des exigences plus strictes en matière de 
 
 Ici nous allons utiliser la version Alchemy, c'est-à-dire sa version qui consiste en une simple sur-couche logicielle sur un noyau Linux. Nous allons donc utiliser des services définis par \xeno mais exécutant {\it in fine} des services Posix.
 
-\xeno bénéficie d'une interface de service claire et explicite qui facilite sa prise en main (ce qui n'est pas toujours le cas de Posix). Tous les services sont décrits dans la \href{https://doc.xenomai.org/v3/html/xeno3prm/index.html}{documentation en ligne}. On y trouve des services classiques pour gérer :
+\xeno bénéficie d'une interface de service claire et explicite qui facilite sa prise en main (ce qui n'est pas toujours le cas de Posix). Tous les services sont décrits dans la \href{https://doc.xenomai.org/v3/html/xeno3prm/index.html}{documentation en ligne} (si le site est hors service
+\href{http://www.cs.ru.nl/lab/xenomai/api3/group__alchemy__mutex.html#ga8a087d5bfeaaf10b6f0a924b272d72c9}{miroir}). On y trouve des services classiques pour gérer :
 \begin{itemize}
 	\item les tâches : \texttt{rt\_task\_create}, \texttt{rt\_task\_start}, \texttt{rt\_task\_set\_periodic}, \texttt{rt\_task\_wait\_period}...
 	\item les sémaphores : \texttt{rt\_sem\_create}, \texttt{rt\_sem\_v}, \texttt{rt\_sem\_p}, \texttt{rt\_sem\_broadcast}...
