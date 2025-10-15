@@ -6,6 +6,8 @@
  * */
 
 #include "opencv2/opencv.hpp"
+// #include "opencv2/imgproc/types_c.h" // uncomment this line with the new VM
+// Change your make file with: g++ testCam.cpp -o perf -I /usr/local/include -I /usr/include/opencv4 -L /usr/local/lib -lopencv_core -lopencv_highgui -lopencv_imgproc -lopencv_videoio -lopencv_aruco -ldl
 #include <opencv2/aruco.hpp>
 #include <iostream>
 #include <stdio.h>
