@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
       cerr << "Error task create: " << strerror(-err) << endl << flush;
       exit(EXIT_FAILURE);
   }
-  if (err = rt_task_create(&task3, "th3", 0, 8, 0)) {
+  if (err = rt_task_create(&task3, "th3", 0, 11, 0)) {
       cerr << "Error task create: " << strerror(-err) << endl << flush;
       exit(EXIT_FAILURE);
   }
