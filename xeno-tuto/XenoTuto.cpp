@@ -73,6 +73,10 @@ int main(int argc, char **argv) {
       cerr << "Error task start: " << strerror(-err) << endl << flush;
       exit(EXIT_FAILURE);
   }
+  if (err = rt_task_start(&task3, &print_cmpt, 0)) {
+      cerr << "Error task start: " << strerror(-err) << endl << flush;
+      exit(EXIT_FAILURE);
+  }
   
   pause();
 
