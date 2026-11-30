@@ -126,7 +126,7 @@ void loop_ctrl(void *arg){
 void print_cmpt(void *arg){  
   starting("", "");
 
-  rt_task_set_periodic(NULL, 0, 1000000000);
+  rt_task_set_periodic(NULL, 0, 250000000);
   while(1){
     rt_task_wait_period(NULL);
     cout << cmpt << endl;
