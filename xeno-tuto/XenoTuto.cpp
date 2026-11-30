@@ -78,6 +78,8 @@ int main(int argc, char **argv) {
       exit(EXIT_FAILURE);
   }
   
+  rt_sem_broadcast(&barrier);
+
   pause();
 
   return 0;
