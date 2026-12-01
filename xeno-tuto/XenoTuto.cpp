@@ -94,8 +94,11 @@ void loop_plusplus(void *arg)
   starting(st_before, st_after);
 
   for(int i = 0; i < 10000000000; i++){
+
+    rt_mutex_acquire(&mutex_cmpt, TM_INFINITE);
       cmpt ++;
       cmpt --;
+    rt_mutex_release(&mutex_cmpt);
   }
   finishing();
   exit(1);
@@ -114,11 +117,16 @@ void loop_ctrl(void *arg){
     
     if (test){
       test = 0;
+      rt_mutex_acquire(&mutex_cmpt, TM_INFINITE);
       cmpt ++;
+      rt_mutex_release(&mutex_cmpt);
     } else {
       test = 1;
+      rt_mutex_acquire(&mutex_cmpt, TM_INFINITE);
       cmpt --;
+      rt_mutex_release(&mutex_cmpt);
     }
+    
   }
   finishing();
 }
@@ -129,7 +137,10 @@ void print_cmpt(void *arg){
   rt_task_set_periodic(NULL, 0, 250000000);
   while(1){
     rt_task_wait_period(NULL);
+
+    rt_mutex_acquire(&mutex_cmpt, TM_INFINITE);
     cout << cmpt << endl;
+    rt_mutex_release(&mutex_cmpt);
   }
   finishing();
 }
