@@ -78,7 +78,7 @@ rt_task_set_periodic(NULL, 0, 250000000);
 ```
 
 ### Question 6
-Il devrait afficher 0 ou 1. 
+Il devrait afficher -1 ou 0 et on commence à -1 car au démarrage test vaut 0. 
 
 La plage des valeurs observée entre 1 et 5. 
 
@@ -101,3 +101,69 @@ Les existe plusieurs méchanisme de synchronisation avec Xenoami tel que :
  ### Question 2
 
 On aurait bien pu utiliser un Event Flag Group et envoyer l'événement sur le flag "evt!" De la task21 en levant le bit 0 et attendre dans la tâsk que ce bit soit levé pour continuer l'exécution de la tâche 22.
+
+## Question 3 – Mise en place d'un event flag group
+
+### Principe
+
+Un *event flag group* Xenomai (API Alchemy) est un mot de bits partagé entre les tâches. Chaque bit représente un événement : une tâche **signale** un événement en mettant un bit à 1, une autre tâche **attend** qu'un ou plusieurs bits passent à 1. Ici, on s'en sert pour synchroniser deux tâches :
+
+- `task21` (fonction `server`) : serveur TCP sur le port 8888, qui reçoit les messages du client ;
+- `task22` (fonction `print_cat`) : affiche un chat chaque fois que le client envoie le caractère `'1'`.
+
+### 1. Déclaration
+
+Le descripteur de l'event et le masque associé à l'événement sont déclarés en global :
+
+    #define EVT_DATA_RECEIVED (1 << 0)   // bit 0 : message '1' reçu
+    static RT_EVENT evt;
+
+Le mot-clé `static` limite la visibilité de ces symboles au fichier.
+
+### 2. Création
+
+L'event est créé dans `main()` avec un masque initial nul et un réveil des tâches en attente par ordre de priorité (`EV_PRIO`) :
+
+    if (err = rt_event_create(&evt, "evt", 0, EV_PRIO))
+    {
+        cerr << "Error event create: " << strerror(-err) << endl;
+        exit(EXIT_FAILURE);
+    }
+
+**Point important :** l'event doit être créé **avant** le démarrage des tâches (`rt_task_start`). Lors d'un premier essai, il était créé après : `print_cat` appelait `rt_event_wait` sur un descripteur pas encore initialisé, et la fonction renvoyait `-22` (`-EINVAL`, argument invalide).
+
+### 3. Signalement (tâche `server`)
+
+Quand le serveur reçoit un message qui commence par `'1'`, il met le bit `EVT_DATA_RECEIVED` à 1 :
+
+    if (client_message[0] == '1') {
+        rt_event_signal(&evt, EVT_DATA_RECEIVED);
+        cout << "Received 1" << endl;
+    }
+
+Les tâches dont la condition d'attente est remplie sont réveillées immédiatement.
+
+### 4. Attente et consommation (tâche `print_cat`)
+
+    int ret = rt_event_wait(&evt, EVT_DATA_RECEIVED,
+                            &got, EV_ANY, TM_INFINITE);
+    if (ret < 0)
+        break;
+
+    rt_event_clear(&evt, got, NULL);
+
+    if (got & EVT_DATA_RECEIVED)
+        /* affichage du chat */
+
+- `EV_ANY` : la tâche se réveille dès qu'au moins un bit du masque est à 1 (`EV_ALL` exigerait que tous les bits soient à 1, ce qui revient au même ici avec un seul bit) ;
+- `TM_INFINITE` : la tâche reste bloquée sans limite de temps tant que l'événement n'arrive pas ;
+- `got` reçoit la valeur du masque au moment du réveil, ce qui permet de savoir quel événement s'est produit ;
+- `rt_event_clear` remet les bits reçus à 0. L'attente ne consomme pas les bits : sans cet appel, le bit resterait à 1 et la boucle afficherait le chat en continu.
+
+### Résultat
+
+Chaque envoi de `'1'` par le client réveille `print_cat`, qui affiche le chat une fois. Les autres messages sont seulement acquittés par le serveur (`ack`).
+
+### Limites
+
+Les deux tâches font des appels système Linux (`cout`, `recv`, `write`), ce qui les fait passer en mode secondaire : elles perdent leurs garanties temps réel pendant ces appels. C'est acceptable pour ce TP. Dans une application temps réel réelle, on utiliserait `rt_printf()` et on confierait la partie réseau à un thread Linux classique.
