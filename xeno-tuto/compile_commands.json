@@ -1,0 +1,65 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-c",
+      "-D",
+      "XENOMAI",
+      "-D_TICK_UNIT_=1000000000",
+      "-O0",
+      "-I",
+      "../../lib/hippo",
+      "-I",
+      "/usr/xenomai/lib",
+      "-I",
+      "/usr/xenomai/include/mercury",
+      "-I",
+      "/usr/xenomai/include",
+      "-D_GNU_SOURCE",
+      "-D_REENTRANT",
+      "-D__MERCURY_",
+      "-I",
+      "/usr/xenomai/include/alchemy",
+      "-w",
+      "XenoTuto.cpp"
+    ],
+    "directory": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/xeno-tuto",
+    "file": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/xeno-tuto/XenoTuto.cpp"
+  },
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-c",
+      "-D",
+      "XENOMAI",
+      "-D_TICK_UNIT_=1000000000",
+      "-O0",
+      "-I",
+      "../../lib/hippo",
+      "-I",
+      "/usr/xenomai/lib",
+      "-I",
+      "/usr/xenomai/include/mercury",
+      "-I",
+      "/usr/xenomai/include",
+      "-D_GNU_SOURCE",
+      "-D_REENTRANT",
+      "-D__MERCURY_",
+      "-I",
+      "/usr/xenomai/include/alchemy",
+      "-w",
+      "XenoTuto2.cpp"
+    ],
+    "directory": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/xeno-tuto",
+    "file": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/xeno-tuto/XenoTuto2.cpp"
+  },
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-c",
+      "client.cpp"
+    ],
+    "directory": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/xeno-tuto",
+    "file": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/xeno-tuto/client.cpp"
+  }
+]
