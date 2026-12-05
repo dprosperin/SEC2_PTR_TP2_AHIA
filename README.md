@@ -167,3 +167,54 @@ Chaque envoi de `'1'` par le client réveille `print_cat`, qui affiche le chat u
 ### Limites
 
 Les deux tâches font des appels système Linux (`cout`, `recv`, `write`), ce qui les fait passer en mode secondaire : elles perdent leurs garanties temps réel pendant ces appels. C'est acceptable pour ce TP. Dans une application temps réel réelle, on utiliserait `rt_printf()` et on confierait la partie réseau à un thread Linux classique.
+
+# 6 - Caractérisation de l'application
+
+## Question 1
+
+$ ./perf 60fps3.mp4
+frame: 387
+esc to exit
+mean:1.77597, min:0.148579, max: 7.58758 (samples:387)
+mean:5.49523, min:3.64279, max: 8.9265 (samples:386)
+mean:0.00581814, min:0.002173, max: 0.03506 (samples:259)
+mean:1.91787, min:1.23181, max: 4.13741 (samples:386)
+mean:1.57477, min:1.03202, max: 2.84832 (samples:386)
+
+
+$ ./perf 60fps5.mp4
+frame: 900
+esc to exit
+mean:1.88564, min:0.150302, max: 8.24603 (samples:900)
+mean:4.41333, min:3.04708, max: 10.3237 (samples:899)
+mean:0.00544044, min:0.002344, max: 0.035903 (samples:423)
+mean:2.04856, min:1.36196, max: 3.70886 (samples:871)
+mean:1.38782, min:0.905045, max: 3.5797 (samples:871)
+
+$ ./perf 60fps6.mp4
+frame: 1301
+esc to exit
+mean:1.8197, min:0.094877, max: 8.47659 (samples:1301)
+mean:4.56906, min:3.27564, max: 8.8824 (samples:1300)
+mean:0.0056339, min:0.002562, max: 0.018938 (samples:61)
+mean:2.04569, min:1.32426, max: 3.89547 (samples:1294)
+mean:1.39037, min:0.911006, max: 3.50721 (samples:1294)
+
+Ces mesures correspondent au mesures temporelles (moyenne, minimun et maximun) lors des opérations de calules suivantes :
+- capture          : Extraction de la frame courante vers la matrice inputImg
+- markers          : Détection des markers sur l'image courante
+- ComputeTransform : Calcule de la transformé de la matrice
+- ApplyTransform   : Application de la transformation à l'image d'entrée
+- FindCenter       : Terminaison du centre du disque
+
+Chaque valeurs numérique correpond à une différence temporelle exprimée en seconde. La précision est de l'ordre de la nanoseconde. C'est la fonction `computeDiff` qui réalise cette opération :
+```c
+double computeDiff(struct timespec *start, struct timespec *stop){
+  double accum;
+    accum = (double)( stop->tv_sec - start->tv_sec )
+          + (double)( stop->tv_nsec - start->tv_nsec )
+            / BILLION;
+    accum *= MS;
+    return accum;
+}
+```
