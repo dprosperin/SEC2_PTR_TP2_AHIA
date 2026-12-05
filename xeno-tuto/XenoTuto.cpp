@@ -78,8 +78,9 @@ int main(int argc, char **argv) {
       exit(EXIT_FAILURE);
   }
   
-  rt_sem_broadcast(&barrier);
-
+  rt_sem_v(&barrier);
+  rt_sem_v(&barrier);
+  rt_sem_v(&barrier);
   pause();
 
   return 0;
