@@ -171,7 +171,7 @@ Les deux tâches font des appels système Linux (`cout`, `recv`, `write`), ce qu
 # 6 - Caractérisation de l'application
 
 ## Question 1
-
+```
 $ ./perf 60fps3.mp4
 frame: 387
 esc to exit
@@ -180,8 +180,9 @@ mean:5.49523, min:3.64279, max: 8.9265 (samples:386)
 mean:0.00581814, min:0.002173, max: 0.03506 (samples:259)
 mean:1.91787, min:1.23181, max: 4.13741 (samples:386)
 mean:1.57477, min:1.03202, max: 2.84832 (samples:386)
+```
 
-
+```
 $ ./perf 60fps5.mp4
 frame: 900
 esc to exit
@@ -190,7 +191,9 @@ mean:4.41333, min:3.04708, max: 10.3237 (samples:899)
 mean:0.00544044, min:0.002344, max: 0.035903 (samples:423)
 mean:2.04856, min:1.36196, max: 3.70886 (samples:871)
 mean:1.38782, min:0.905045, max: 3.5797 (samples:871)
+```
 
+```
 $ ./perf 60fps6.mp4
 frame: 1301
 esc to exit
@@ -199,6 +202,7 @@ mean:4.56906, min:3.27564, max: 8.8824 (samples:1300)
 mean:0.0056339, min:0.002562, max: 0.018938 (samples:61)
 mean:2.04569, min:1.32426, max: 3.89547 (samples:1294)
 mean:1.39037, min:0.911006, max: 3.50721 (samples:1294)
+```
 
 Ces mesures correspondent au mesures temporelles (moyenne, minimun et maximun) lors des opérations de calules suivantes :
 - capture          : Extraction de la frame courante vers la matrice inputImg
@@ -207,7 +211,7 @@ Ces mesures correspondent au mesures temporelles (moyenne, minimun et maximun) l
 - ApplyTransform   : Application de la transformation à l'image d'entrée
 - FindCenter       : Terminaison du centre du disque
 
-Chaque valeurs numérique correpond à une différence temporelle exprimée en seconde. La précision est de l'ordre de la nanoseconde. C'est la fonction `computeDiff` qui réalise cette opération :
+Chaque valeurs numérique correpond à une différence temporelle exprimée en milliseconde. La précision est de l'ordre de la nanoseconde. C'est la fonction `computeDiff` qui réalise cette opération :
 ```c
 double computeDiff(struct timespec *start, struct timespec *stop){
   double accum;
@@ -218,3 +222,15 @@ double computeDiff(struct timespec *start, struct timespec *stop){
     return accum;
 }
 ```
+
+## Question 2
+
+Le fréquence moyenne à laquelle on peut réaliser le traitement complet d’une image est de environ : 
+(1.77597 * 387 + 5.49523 * 386 + 0.00581814 * 259 + 1.91787 * 386 + 1.57477 * 386) / 387 = 10.7445093237 msec
+f = 1 / T ≈ 1 / 10,74 ms ≈ 93 images/s.
+
+Le pire fréquence à laquelle on peut réaliser le traitement complet d’une image est de environ : 
+(7.58758  * 387 + 8.9265 * 386 + 0.03506 * 259 + 4.13741 * 386 + 2.84832 * 386) / 387 = 23.4821570543 msec
+f = 1 / T ≈ 1 / 23.48 ms ≈ 42.5 images/s.
+
+Dans le pire cas, la fréquence à laquelle on peut réaliser le traitement complet d’une image est de environ de 42.5 images/s ce qui est suppérieur à 60 images/s donc mon pc est assez puissant.
