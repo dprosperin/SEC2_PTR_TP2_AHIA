@@ -1,7 +1,16 @@
 {
-  "configurations": [{
-    "name": "Xenomai",
-    "compileCommands": "${workspaceFolder}/xeno-tuto/compile_commands.json"
-  }],
+  "configurations": [
+    {
+      "name": "Linux",
+      "compileCommands": [
+        "${workspaceFolder}/xeno-tuto/compile_commands.json",
+        "${workspaceFolder}/evalPerf/compile_commands.json"
+      ],
+      "includePath": [
+        "${workspaceFolder}/**",
+        "/usr/include/opencv4"
+      ]
+    }
+  ],
   "version": 4
 }

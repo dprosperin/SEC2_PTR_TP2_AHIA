@@ -19,6 +19,25 @@
           "${workspaceFolder}/xeno-tuto"
         ]
       }
+    },
+    {
+      "label": "build evalPerf",
+      "type": "shell",
+      "command": "make",
+      "options": {
+        "cwd": "${workspaceFolder}/evalPerf"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}/evalPerf"
+        ]
+      }
     }
   ]
 }

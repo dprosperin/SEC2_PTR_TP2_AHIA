@@ -1,0 +1,18 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-c",
+      "-I",
+      "/usr/local/include",
+      "-I",
+      "/usr/include/opencv4",
+      "-o",
+      "perf",
+      "testCam.cpp"
+    ],
+    "directory": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/evalPerf",
+    "file": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/evalPerf/testCam.cpp",
+    "output": "/home/etud/Documents/sec2-ptr-tp2-ahia/SEC2_PTR_TP2_AHIA/evalPerf/perf"
+  }
+]
