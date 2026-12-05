@@ -86,4 +86,18 @@ Or cmpt est incrémenté et décrémenté par la tâche1 et tâche2. Les actions
 
 Pour proteger les actions appliquées sur cmpt il faut l'encadrer dans un mutex.
 
+## Mécanisme de synchronisation avec Xenoami
+### Question 1
 
+Les existe plusieurs méchanisme de synchronisation avec Xenoami tel que :
+ - Les Task management services qui traite du multithreading premptif
+ - Les Mutex services utilisant des mutex
+ - Les Semaphore Services
+ - Les Event flag group services utilisant des flags discret pour les notifications inter-tâche 
+ - Les Condition variable services qui suspend l'execution d'une tâche à moins qu'une condition soit satisfait sur une données partagées
+
+ Le mecanisme de synchronisation classique utilise la fonction `rt_task_join` pour attendre tant qu'une autre tâche se termine pour continuer.
+
+ ### Question 2
+
+On aurait bien pu utiliser un Event Flag Group et envoyer l'événement sur le flag "evt!" De la task21 en levant le bit 0 et attendre dans la tâsk que ce bit soit levé pour continuer l'exécution de la tâche 22.
